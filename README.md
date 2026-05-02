@@ -1,51 +1,20 @@
-# Welcome to your Expo app 👋
-
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
-
-## Get started
-
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
 # Been-There-Done-That
+
+## Inspiration:
+
+Coming to a new city as an international student is a unique kind of overwhelming. You’re surrounded by incredible architecture and historic piers, but without a guide, they are just cold shapes of glass and concrete. We wanted to bridge the gap between being an outsider and being an insider.
+
+"Been there, Done That" was born from our personal journey as international students in Canada. We felt a constant urge to "know" our new home, but typical tour guides felt too formal. We wanted to build something that didn't just "see" a building, but understood its "lore"—the hidden history and fun facts that usually take years of living in a city to discover.
+
+## What it does
+"Been there, Done That" is a real-time discovery engine that turns your camera into a storyteller.
+- Instant Identification: Point your camera at any landmark, and our AI identifies it using live visual grounding.
+- The Lore Drop: Instead of dry Wikipedia facts, the app serves up "Lore", concise, engaging stories and "Did You Know?" facts.
+
+## How we built it
+- The project is built on a modern React Native stack using Expo.
+- We integrated Gemini 2.5 Flash to handle multimodal processing.
+- We utilized expo-camera for real-time snapshots and expo-location for reverse geocoding.
+
+## Challenges we ran into
+The biggest hurdle was API Resilience. During development, we encountered several "Model Not Found" errors as we navigated the transition between different Gemini API versions. We learned the hard way that in a fast-moving AI landscape, you can't just hardcode an endpoint; you have to build diagnostic tools to query the server for available models.
