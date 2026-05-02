@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, LayoutAnimation, Platform, UIManager } from 'react-native';
+import * as Speech from 'expo-speech';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -18,27 +19,70 @@ interface StoryCardProps {
 
 export const StoryCard = ({ data, onClose }: StoryCardProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
 
   if (!data) return null;
+
+  // Stop speech if the component is removed from the screen
+  useEffect(() => {
+    // Speech.stop() returns a Promise; cleanup must be synchronous, so call it without returning it.
+    return () => {
+      Speech.stop();
+    };
+  }, []);
+
+  const toggleSpeech = () => {
+    if (isSpeaking) {
+      Speech.stop();
+      setIsSpeaking(false);
+    } else {
+      setIsSpeaking(true);
+      const thingToSay = `${data.name}. ${data.info}. Did you know? ${data.fun_fact}`;
+      
+      Speech.speak(thingToSay, {
+        pitch: 1.0,
+        rate: 0.9,
+        onDone: () => setIsSpeaking(false),
+        onStopped: () => setIsSpeaking(false),
+        onError: () => setIsSpeaking(false),
+      });
+    }
+  };
 
   const toggleExpand = () => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setIsExpanded(!isExpanded);
   };
 
+  const handleClose = () => {
+    Speech.stop(); // Stop audio immediately
+    setIsSpeaking(false);
+    onClose(); // Call the parent's close function
+  };
+
   return (
     <View style={styles.card}>
-      {/* Minimalist Close Button */}
-      <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+      {/* Updated Close Button to use handleClose */}
+      <TouchableOpacity style={styles.closeButton} onPress={handleClose}>
         <Text style={styles.closeText}>✕</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity onPress={toggleExpand} activeOpacity={0.9}>
-        <View style={styles.header}>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={toggleExpand} activeOpacity={0.9} style={styles.titleContainer}>
           <Text style={styles.title}>{data.name}</Text>
           <Text style={styles.chevron}>{isExpanded ? 'Show less' : 'Show More'}</Text>
-        </View>
-      </TouchableOpacity>
+        </TouchableOpacity>
+
+        {/* New Audio Toggle Button */}
+        <TouchableOpacity 
+          onPress={toggleSpeech} 
+          style={[styles.audioButton, isSpeaking && styles.audioButtonActive]}
+        >
+          <Text style={styles.audioText}>
+            {isSpeaking ? "Stop Audio" : "Listen to Story"}
+          </Text>
+        </TouchableOpacity>
+      </View>
 
       {isExpanded && (
         <View style={styles.expandedContent}>
@@ -58,16 +102,13 @@ export const StoryCard = ({ data, onClose }: StoryCardProps) => {
 
 const styles = StyleSheet.create({
   card: {
-    // Ultra-light tint instead of heavy green
-    backgroundColor: 'rgba(255, 255, 255, 0.75)', 
+    backgroundColor: 'rgba(255, 255, 255, 0.85)', 
     borderRadius: 32,
     padding: 24,
     width: '100%',
     marginBottom: 20,
-    // The "Glass" border: very thin and white
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.5)',
-    // Shadow for depth without tackiness
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.1,
@@ -79,33 +120,55 @@ const styles = StyleSheet.create({
     right: 20,
     top: 20,
     zIndex: 10,
-    width: 24,
-    height: 24,
+    width: 32,
+    height: 32,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.05)',
+    borderRadius: 16,
   },
   closeText: {
-    color: '#000000ff', // Subtle slate color
-    fontSize: 16,
-    fontWeight: '300',
+    color: '#000',
+    fontSize: 14,
+    fontWeight: '600',
   },
   header: {
     alignItems: 'center',
     paddingTop: 10,
   },
+  titleContainer: {
+    alignItems: 'center',
+    marginBottom: 12,
+  },
   title: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#1e293b', // Deep slate for high-end contrast
+    color: '#1e293b',
     letterSpacing: -0.5,
   },
   chevron: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#585858ff', // Accent color for the action
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#64748b',
     marginTop: 4,
     textTransform: 'uppercase',
     letterSpacing: 1,
+  },
+  audioButton: {
+    backgroundColor: '#000', // Black button to match your "Where am I" style
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 25,
+    marginTop: 5,
+  },
+  audioButtonActive: {
+    backgroundColor: '#ff4444', // Changes to red when speaking so it's obvious how to stop it
+  },
+  audioText: {
+    color: '#fff',
+    fontSize: 13,
+    fontWeight: '800',
+    textTransform: 'lowercase',
   },
   expandedContent: {
     marginTop: 20,
@@ -115,19 +178,19 @@ const styles = StyleSheet.create({
   },
   info: {
     fontSize: 16,
-    color: '#000000ff',
+    color: '#000',
     lineHeight: 24,
     marginBottom: 20,
   },
   factBox: {
-    backgroundColor: 'rgba(16, 185, 129, 0.05)', // Extremely subtle green wash
+    backgroundColor: 'rgba(0, 0, 0, 0.03)', 
     padding: 16,
     borderRadius: 20,
     borderLeftWidth: 3,
-    borderLeftColor: '#000000ff',
+    borderLeftColor: '#000',
   },
   factBadge: {
-    backgroundColor: '#000000ff',
+    backgroundColor: '#000',
     alignSelf: 'flex-start',
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -141,7 +204,7 @@ const styles = StyleSheet.create({
   },
   factText: {
     fontSize: 15,
-    color: '#000000ff',
+    color: '#000',
     fontWeight: '500',
     lineHeight: 20,
   },

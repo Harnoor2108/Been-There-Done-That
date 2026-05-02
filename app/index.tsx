@@ -114,6 +114,7 @@ export default function App() {
   if (!permission.granted) {
     return (
       <View style={styles.centered}>
+        <Text style={styles.permissionTitle}>Been there, Done that</Text>
         <Text style={styles.permissionText}>We need camera access to tell stories!</Text>
         <TouchableOpacity style={styles.button} onPress={requestPermission}>
           <Text style={styles.buttonText}>Grant Permission</Text>
@@ -178,6 +179,14 @@ const styles = StyleSheet.create({
     padding: 20, 
     alignItems: 'center' 
   },
+  permissionTitle: {
+  fontSize: 34,
+  fontWeight: '900', // Heavy bold
+  color: '#000000',  // Pure black
+  marginBottom: 8,
+  textAlign: 'center',
+  letterSpacing: -1.5, // Tight spacing for a modern look
+},
   button: { 
   backgroundColor: '#000000', // Solid Black
   width: '60%', 
